@@ -1,0 +1,76 @@
+import React, { useEffect, useState } from "react";
+import Searchbar from "../components/Searchbar";
+import ImageGallery from "../components/ImageGallery";
+import Modal from "../components/Modal";
+import Button from "../components/Button";
+import "../App.css";
+import axios from "axios";
+import Loadr from "../components/Loadr";
+import Pagination from "../components/Pagination";
+
+const HomePege = () => {
+  const [images,setImages] = useState([])
+  const [search,setSearch] = useState("")
+  const [loading,setLoading] = useState(false)
+  const [img,setImg] = useState ("");
+  const [modal,setModal] = useState(false);
+  const [page, setPage] = useState(1)
+  const [category, setCategory] = useState("sport")
+  const API = `https://pixabay.com/api/?key=52713305-793d77fe1609eb4016d38dfee&q=${search}&image_type=photo_page=8&page=${page}&category${category}`
+  
+  const handleChangePage = (type) => { 
+    if (type == "right") {
+      setPage(page + 1)
+    } else if (type == "left" && page > 1) {
+
+      setPage(page - 1)
+      
+    }
+  }
+  const onSubmit = (value) => {
+  setSearch(value)
+  }
+  const fetchData = async () => {
+    setLoading(true)
+    const data = await axios.get(API)
+    console.log(data);
+    setImages(data.data.hits) 
+    
+      setLoading(false)
+  }
+  useEffect(()=>{
+    fetchData()
+  }, [search, page])
+  const handleClik = (img) => {
+    setImg(img)
+    setModal(true)
+  }
+  const closeModal = () => setModal(false)
+
+  const styles = {
+    backgroundImage: images.length > 0
+      ? `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(${images[0].largeImageURL})`
+      : "none",
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+    minHeight: "40vh",
+    transition: "background-image 0.5s ease-in-out",
+    color: "#fff", // чтобы текст стал видимым на тёмном фоне
+  }
+  return (
+    <div  className="App">
+      <Searchbar styles={styles} onSubmit={onSubmit} />
+      { loading ? <Loadr/> : images.length> 0 ?
+       <>
+       <ImageGallery handleClik={handleClik} images={images}/> 
+       <Pagination handleChangePage={handleChangePage} currentPage={page}/>
+       </> 
+       :
+       <p className="no-data">Извините, по запросу {search},  ничего не найдено</p>}
+      { modal ? <Modal originalURL={img} closeModal={closeModal}/>: ""}
+    </div>
+  );
+};    
+
+export default HomePege;     
